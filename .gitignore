@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production build
+dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local scripts & raw footage
+dev.ps1
+npm.ps1
+npx.ps1
+node.ps1
+npm.cmd
+npx.cmd
+node.cmd
+start-dev.bat
+push-github.bat
+push-github.ps1
+lv_0_*.mp4
