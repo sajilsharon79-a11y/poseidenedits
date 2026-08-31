@@ -8,8 +8,8 @@ export const projectsData = [
     priceTier: "Starter / Viral Reel Tier",
     format: "9:16 Vertical (1080x1920)",
     aspectClass: "vertical",
-    videoSrc: "assets/videos/shorts_reels_interactive.mp4",
-    poster: "assets/images/tech_creator_reel.jpg",
+    videoSrc: "/assets/videos/shorts_reels_interactive.mp4",
+    poster: "/assets/images/poseiden_logo_transparent.png",
     tags: ["CapCut PC", "Reels", "Sound FX", "Kinetic Captions"],
     specs: {
       software: "CapCut Desktop (PC)",
@@ -34,8 +34,8 @@ export const projectsData = [
     priceTier: "Commercial / Brand Ad Tier",
     format: "9:16 Vertical (1080x1920)",
     aspectClass: "vertical",
-    videoSrc: "assets/videos/trending_product_speedrun.mp4",
-    poster: "assets/images/streetwear_promo.jpg",
+    videoSrc: "/assets/videos/trending_product_speedrun.mp4",
+    poster: "/assets/images/poseiden_logo_transparent.png",
     tags: ["Commercial", "Speed Ramps", "Beat Sync", "Color Pop"],
     specs: {
       software: "CapCut Desktop (PC)",
@@ -60,8 +60,8 @@ export const projectsData = [
     priceTier: "Live Shoot / Luxury Master Tier",
     format: "9:16 Vertical (1080x1920)",
     aspectClass: "vertical",
-    videoSrc: "assets/videos/live_shoot_mansions_residency.mp4",
-    poster: "assets/images/after_graded_footage.jpg",
+    videoSrc: "/assets/videos/live_shoot_mansions_residency.mp4",
+    poster: "/assets/images/poseiden_logo_transparent.png",
     tags: ["Real Camera", "Mansions", "Hotels", "Color Grade"],
     specs: {
       software: "CapCut Desktop (PC)",

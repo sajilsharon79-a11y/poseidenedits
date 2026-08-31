@@ -11,9 +11,9 @@ export default function AboutSection({ playTone, playWhoosh }) {
             <div className="about-photo-col">
               <div className="about-photo-frame">
                 <img 
-                  src="assets/images/sajil_sharon.jpg" 
+                  src="/assets/images/sajil_sharon.jpg" 
                   alt="Sajil Sharon - Video Editor" 
-                  className="about-real-photo" 
+                  className="about-photo-img" 
                 />
                 <div className="photo-overlay-badge">
                   <span className="dot-live"></span>

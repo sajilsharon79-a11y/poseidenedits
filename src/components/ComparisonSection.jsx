@@ -97,7 +97,7 @@ export default function ComparisonSection({ playTone }) {
             <div className="comp-video-screen-wrap" onClick={togglePlay}>
               <video
                 ref={videoRef}
-                src="assets/videos/raw_vs_edited_comparison.mp4"
+                src="/assets/videos/raw_vs_edited_comparison.mp4"
                 className="comp-video-player"
                 playsInline
                 loop

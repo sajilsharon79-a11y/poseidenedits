@@ -134,7 +134,7 @@ export default function IntroHero({ playTone, playWhoosh }) {
 
             <div className="logo-emblem-wrap">
               <img 
-                src="assets/images/poseiden_logo_transparent.png" 
+                src="/assets/images/poseiden_logo_transparent.png" 
                 alt="Poseiden Edits Logo Emblem" 
                 className="interactive-emblem-img" 
               />

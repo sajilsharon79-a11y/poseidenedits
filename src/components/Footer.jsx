@@ -12,7 +12,7 @@ export default function Footer({ playTone }) {
             <div className="flex items-center gap-3">
               <div className="logo-avatar-wrap">
                 <img 
-                  src="assets/images/poseiden_logo_transparent.png" 
+                  src="/assets/images/poseiden_logo_transparent.png" 
                   alt="Poseiden Edits" 
                   className="nav-avatar-img" 
                 />
