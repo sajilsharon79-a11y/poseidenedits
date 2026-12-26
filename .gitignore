@@ -3,11 +3,13 @@ node_modules/
 .pnp
 .pnp.js
 
-# Production build
+# Production build & local Vercel cache
 dist/
 build/
+.vercel/
 
 # Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -16,10 +18,10 @@ lerna-debug.log*
 
 # Environment
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+server/.env
+client/.env
 
 # Editor & OS
 .DS_Store
@@ -30,6 +32,8 @@ Thumbs.db
 *.swo
 
 # Local scripts & raw footage
+server/data/reviews.json
+server/data/enquiries.json
 dev.ps1
 npm.ps1
 npx.ps1
@@ -41,3 +45,4 @@ start-dev.bat
 push-github.bat
 push-github.ps1
 lv_0_*.mp4
+client/public/assets/videos/*.mp4

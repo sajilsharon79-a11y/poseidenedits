@@ -1,0 +1,244 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #000000;
+    color: #FFFFFF;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C81E4A;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes silkFloatA {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12) rotate(12deg);
+  }
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes silkFloatB {
+  0% {
+    transform: translate3d(6%, 4%, 0) scale(1.05) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-9%, -7%, 0) scale(0.94) rotate(-14deg);
+  }
+  100% {
+    transform: translate3d(6%, 4%, 0) scale(1.05) rotate(0deg);
+  }
+}
+
+@keyframes silkSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@layer utilities {
+  .animate-silk-a {
+    animation: silkFloatA 22s ease-in-out infinite;
+  }
+
+  .animate-silk-b {
+    animation: silkFloatB 28s ease-in-out infinite;
+  }
+
+  /* Live Frosted Liquid-Gloss Glass Card (lets moving silk light shine through) */
+  .gloss-card {
+    position: relative;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(109, 0, 26, 0.14) 42%,
+      rgba(0, 0, 0, 0.42) 100%
+    );
+    backdrop-filter: blur(28px) saturate(145%);
+    -webkit-backdrop-filter: blur(28px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-top-color: rgba(255, 255, 255, 0.34);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.26),
+      inset 0 -1px 1px rgba(109, 0, 26, 0.28),
+      0 24px 60px -18px rgba(0, 0, 0, 0.85),
+      0 8px 32px -12px rgba(109, 0, 26, 0.35);
+    overflow: hidden;
+  }
+
+  .gloss-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.15) 0%,
+      rgba(255, 255, 255, 0.03) 26%,
+      transparent 55%
+    );
+    pointer-events: none;
+  }
+
+  /* Subtle live gloss light sweep on card hover */
+  .gloss-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.12) 50%,
+      transparent 100%
+    );
+    transform: translateX(-140%) skewX(-18deg);
+    pointer-events: none;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gloss-card:hover::after {
+    transform: translateX(300%) skewX(-18deg);
+  }
+
+  /* Frosted Pill Badge (Reference Image 2 style) */
+  .gloss-pill {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(109, 0, 26, 0.2) 55%,
+      rgba(0, 0, 0, 0.38) 100%
+    );
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 10px 26px -10px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Glossy Primary Burgundy Button */
+  .btn-gloss-burgundy {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      180deg,
+      #A81134 0%,
+      #6D001A 52%,
+      #450010 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 14px 32px -8px rgba(109, 0, 26, 0.85);
+    color: #FFFFFF;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-gloss-burgundy:hover {
+    background: linear-gradient(
+      180deg,
+      #C81E4A 0%,
+      #850020 55%,
+      #590015 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 18px 40px -6px rgba(200, 30, 74, 0.72);
+    transform: translateY(-2px);
+  }
+
+  /* Glossy Frosted Dark-White Button */
+  .btn-gloss-dark {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 10px 26px -10px rgba(0, 0, 0, 0.8);
+    color: #FFFFFF;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-gloss-dark:hover {
+    background: linear-gradient(
+      180deg,
+      rgba(109, 0, 26, 0.45) 0%,
+      rgba(109, 0, 26, 0.2) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.45);
+    transform: translateY(-2px);
+  }
+
+  /* High-Contrast Silk Gradient Headline */
+  .text-gradient-burgundy {
+    background: linear-gradient(
+      135deg,
+      #FFFFFF 0%,
+      #F7C5D0 42%,
+      #C81E4A 78%,
+      #6D001A 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .bg-studio-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-silk-a,
+  .animate-silk-b {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: #3D000F;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6D001A;
+}
