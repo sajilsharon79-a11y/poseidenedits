@@ -213,6 +213,24 @@ export async function createPendingReview(payload) {
   };
 }
 
+export async function getReviewById(id) {
+  const supabase = getSupabase();
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data || null;
+  }
+
+  const all = await readLocalReviews();
+  return all.find((r) => r.id === id) || null;
+}
+
 export async function getAdminReviews(statusFilter = 'all') {
   const supabase = getSupabase();
 

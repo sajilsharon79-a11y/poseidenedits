@@ -7,14 +7,20 @@ import {
   signAdminToken,
   TOKEN_TTL_MS,
   verifyAdminPassword,
+  verifyReviewActionToken,
 } from '../middleware/adminAuth.js';
 import {
   createPendingReview,
   deleteReviewById,
   getAdminReviews,
   getPublicApprovedReviews,
+  getReviewById,
   updateReviewStatus,
 } from '../services/reviewsStore.js';
+import {
+  renderModerationPage,
+  sendReviewApprovalEmail,
+} from '../services/reviewMailer.js';
 
 const router = express.Router();
 
@@ -98,6 +104,15 @@ router.post(
       .withMessage('Your name is required.')
       .isLength({ min: 2, max: 80 })
       .withMessage('Name must be between 2 and 80 characters.'),
+    body('email')
+      .trim()
+      .notEmpty()
+      .withMessage('Your email address is required.')
+      .isEmail()
+      .withMessage('Please enter a valid email address.')
+      .isLength({ max: 160 })
+      .withMessage('Email address is too long.')
+      .normalizeEmail(),
     body('service')
       .trim()
       .isIn(ALLOWED_SERVICES)
@@ -155,21 +170,48 @@ router.post(
     }
 
     try {
-      const created = await createPendingReview({
+      const reviewPayload = {
         name: req.body.name,
+        email: req.body.email,
         service: req.body.service,
         likedMost: req.body.likedMost,
         couldBeBetter: req.body.couldBeBetter || '',
         wouldRecommend: req.body.wouldRecommend,
         rating: req.body.rating,
         comment: req.body.comment,
-      });
+      };
+
+      const created = await createPendingReview(reviewPayload);
+
+      let emailNotified = false;
+      try {
+        const result = await sendReviewApprovalEmail({
+          review: {
+            id: created.id,
+            name: reviewPayload.name,
+            reviewer_email: reviewPayload.email,
+            service: reviewPayload.service,
+            liked_most: reviewPayload.likedMost,
+            could_be_better: reviewPayload.couldBeBetter,
+            would_recommend: reviewPayload.wouldRecommend,
+            rating: reviewPayload.rating,
+            comment: reviewPayload.comment,
+          },
+          req,
+        });
+        emailNotified = Boolean(result?.sent);
+      } catch (mailErr) {
+        console.error('Review approval email failed:', mailErr?.message || mailErr);
+      }
 
       return res.status(201).json({
         success: true,
         reviewId: created.id,
         status: created.status,
-        message: 'Thank you for your feedback! Your review is pending approval and will appear once verified.',
+        emailNotified,
+        message: emailNotified
+          ? 'Review submitted. Sajil has been emailed to approve it before it appears publicly.'
+          : 'Review submitted and saved as pending. It will appear once approved by Sajil.',
       });
     } catch (error) {
       console.error('Error saving pending review:', error);
@@ -177,6 +219,145 @@ router.post(
         success: false,
         message: 'Unable to save your review right now. Please try again shortly.',
       });
+    }
+  }
+);
+
+// 2b. Signed email moderation link — GET renders a scanner-safe confirmation page
+const moderationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+function getSiteUrl() {
+  const firstOrigin = (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim();
+  return firstOrigin || '/';
+}
+
+router.get('/reviews/moderate', moderationLimiter, async (req, res) => {
+  const token = String(req.query.token || '');
+  const verified = verifyReviewActionToken(token);
+  const siteUrl = getSiteUrl();
+
+  if (!verified) {
+    return res.status(400).send(
+      renderModerationPage({
+        title: 'Link expired or invalid',
+        heading: 'Approval link is invalid or expired',
+        message: 'This moderation link has expired or was altered. Please sign in on /admin to moderate the review.',
+        siteUrl,
+        isError: true,
+      })
+    );
+  }
+
+  try {
+    const review = await getReviewById(verified.reviewId);
+    if (!review) {
+      return res.status(404).send(
+        renderModerationPage({
+          title: 'Review not found',
+          heading: 'Review not found',
+          message: 'This review may have already been deleted.',
+          siteUrl,
+          isError: true,
+        })
+      );
+    }
+
+    const actionWord = verified.action === 'approved' ? 'approve' : 'reject';
+    return res.status(200).send(
+      renderModerationPage({
+        title: `Confirm ${actionWord}`,
+        heading: `Confirm: ${actionWord} this review?`,
+        message:
+          verified.action === 'approved'
+            ? 'Approving publishes this review publicly on Poseiden Edits (the reviewer email stays private).'
+            : 'Rejecting keeps this review hidden from the public website.',
+        review,
+        action: verified.action,
+        token,
+        siteUrl,
+      })
+    );
+  } catch (error) {
+    console.error('Review moderation GET error:', error);
+    return res.status(500).send(
+      renderModerationPage({
+        title: 'Moderation error',
+        heading: 'Could not load review',
+        message: 'Please try again shortly or moderate it inside /admin.',
+        siteUrl,
+        isError: true,
+      })
+    );
+  }
+});
+
+// 2c. Signed email moderation link — POST commits the approval/rejection
+router.post(
+  '/reviews/moderate',
+  moderationLimiter,
+  express.urlencoded({ extended: false }),
+  async (req, res) => {
+    const token = String(req.body?.token || req.query?.token || '');
+    const verified = verifyReviewActionToken(token);
+    const siteUrl = getSiteUrl();
+
+    if (!verified) {
+      return res.status(400).send(
+        renderModerationPage({
+          title: 'Link expired or invalid',
+          heading: 'Approval link is invalid or expired',
+          message: 'Please sign in on /admin to moderate this review.',
+          siteUrl,
+          isError: true,
+        })
+      );
+    }
+
+    try {
+      const updated = await updateReviewStatus(verified.reviewId, verified.action);
+      if (!updated) {
+        return res.status(404).send(
+          renderModerationPage({
+            title: 'Review not found',
+            heading: 'Review not found',
+            message: 'This review may have already been deleted.',
+            siteUrl,
+            isError: true,
+          })
+        );
+      }
+
+      const approved = verified.action === 'approved';
+      return res.status(200).send(
+        renderModerationPage({
+          title: approved ? 'Review approved' : 'Review rejected',
+          heading: approved ? 'Review approved' : 'Review rejected',
+          message: approved
+            ? 'This review is now published on Poseiden Edits. The client email remains private.'
+            : 'This review has been marked rejected and remains hidden from visitors.',
+          review: updated,
+          action: verified.action,
+          siteUrl,
+        })
+      );
+    } catch (error) {
+      console.error('Review moderation POST error:', error);
+      return res.status(500).send(
+        renderModerationPage({
+          title: 'Moderation error',
+          heading: 'Could not update review',
+          message: 'Please try again shortly or moderate it inside /admin.',
+          siteUrl,
+          isError: true,
+        })
+      );
     }
   }
 );
