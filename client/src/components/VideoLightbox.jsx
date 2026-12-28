@@ -19,6 +19,7 @@ export default function VideoLightbox({ project, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="lightbox-title"
+      aria-label={project.title}
     >
       <div
         className="gloss-card relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-6 sm:p-8"

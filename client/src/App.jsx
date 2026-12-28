@@ -51,13 +51,13 @@ function HomePage() {
           <HeroSection />
           <UniqueIntroSection />
           <ServicesSection />
-          <PortfolioSection />
-          <DriveArchiveSection />
-          <ProcessSection />
-          <AboutSection />
-          <StatsSection />
-          <ReviewsSection />
-          <ContactSection />
+          <div className="cv-auto"><PortfolioSection /></div>
+          <div className="cv-auto"><DriveArchiveSection /></div>
+          <div className="cv-auto"><ProcessSection /></div>
+          <div className="cv-auto"><AboutSection /></div>
+          <div className="cv-auto"><StatsSection /></div>
+          <div className="cv-auto"><ReviewsSection /></div>
+          <div className="cv-auto"><ContactSection /></div>
         </main>
 
         <Footer />

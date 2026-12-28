@@ -30,7 +30,7 @@ const SERVICES = [
     title: 'Brand Promos & Ads',
     tag: 'Commercial',
     description:
-      'Studio-grade commercial edits engineered for products, e-commerce brands, and digital campaigns using tight beat-sync cuts, whip transitions, and vibrant product color pop.',
+      'Commercial edits tailored for products, e-commerce brands, and digital campaigns using tight beat-sync cuts, whip transitions, and balanced color contrast.',
     highlights: [
       'Micro-frame beat-sync cutting',
       'Product luminance & color pop',
@@ -58,7 +58,7 @@ const SERVICES = [
     title: 'CapCut PC Studio Precision',
     tag: 'Desktop Suite',
     description:
-      'Full desktop multi-track timeline workflows with custom adjustment layers, mask tracking, and GPU-accelerated high-bitrate exports that deliver agency-level polish fast.',
+      'Full desktop multi-track timeline workflows with custom adjustment layers, mask tracking, and GPU-accelerated high-bitrate exports delivered on schedule.',
     highlights: [
       'Multi-layer keyframe precision',
       'Custom audio & foley sound design',
@@ -208,51 +208,46 @@ export default function ServicesSection() {
               zIndex = isSelected ? 40 : isHovered ? 20 : 10;
             }
 
+            const transformValue = isDesktopSpread
+              ? `translate3d(${x}px, ${y}px, 0) rotate(${rotate}deg) scale(${scale})`
+              : `translate3d(0px, ${y}px, 0) scale(${scale})`;
+
             return (
-              <motion.button
+              <div
                 key={service.title}
                 ref={(el) => {
                   cardRefs.current[index] = el;
                 }}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedIdx(index)}
                 onMouseEnter={() => setHoveredIdx(index)}
                 onMouseLeave={() => setHoveredIdx(null)}
                 onFocus={() => setHoveredIdx(index)}
                 onBlur={() => setHoveredIdx(null)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedIdx(index);
+                  }
+                }}
                 aria-pressed={isSelected}
                 aria-label={service.title}
-                initial={{ opacity: 0, y: 40, scale: 0.94 }}
-                whileInView={{ opacity: 1, y, scale }}
-                viewport={{ once: true, amount: 0.1 }}
-                animate={
-                  isDesktopSpread
-                    ? { x, y, rotate, scale, opacity }
-                    : { x: 0, y, rotate: 0, scale, opacity: 1 }
-                }
-                transition={{
-                  type: 'spring',
-                  stiffness: 260,
-                  damping: 22,
+                style={{
+                  position: isDesktopSpread ? 'absolute' : 'relative',
+                  zIndex,
+                  width: isDesktopSpread ? `${cardWidth}px` : undefined,
+                  transformOrigin: '50% 85%',
+                  transform: transformValue,
+                  transition:
+                    'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease',
+                  willChange: 'transform',
                 }}
-                style={
-                  isDesktopSpread
-                    ? {
-                        position: 'absolute',
-                        zIndex,
-                        width: `${cardWidth}px`,
-                        transformOrigin: '50% 85%',
-                      }
-                    : {
-                        position: 'relative',
-                        zIndex,
-                      }
-                }
-                className={`gloss-card flex flex-col rounded-2xl p-5 text-left ${
+                className={`gloss-card flex cursor-pointer flex-col rounded-2xl p-5 text-left ${
                   isSelected
-                    ? '!border-white/60 shadow-[0_32px_80px_-10px_rgba(200,30,74,0.75),0_0_36px_rgba(255,255,255,0.2)]'
+                    ? '!border-white/60 shadow-[0_28px_68px_-12px_rgba(200,30,74,0.68),0_0_28px_rgba(255,255,255,0.14)]'
                     : isHovered
-                    ? '!border-white/45 shadow-[0_24px_60px_-10px_rgba(109,0,26,0.75)]'
+                    ? '!border-white/45 shadow-[0_22px_52px_-12px_rgba(109,0,26,0.7)]'
                     : 'hover:!border-white/35'
                 }`}
               >
@@ -330,7 +325,7 @@ export default function ServicesSection() {
                     </span>
                   </div>
                 </div>
-              </motion.button>
+              </div>
             );
           })}
         </div>

@@ -8,7 +8,7 @@ const LINKEDIN_URL =
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/15 bg-black/50 py-12 backdrop-blur-2xl">
+    <footer className="border-t border-white/15 bg-black/90 py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Brand */}
@@ -112,8 +112,8 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
           <p>© 2026 Poseiden Edits. All rights reserved.</p>
-          <p className="font-mono text-white/60">
-            Powered by CapCut PC Studio • Tamil Nadu, India
+          <p className="font-mono text-white/65">
+            CapCut PC Editing · Tamil Nadu, India
           </p>
         </div>
       </div>

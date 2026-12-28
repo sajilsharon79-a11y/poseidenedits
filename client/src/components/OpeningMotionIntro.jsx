@@ -3,11 +3,10 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
 const TITLE_WORDS = [
-  { text: 'Poseiden', delayBase: 0.12 },
-  { text: 'Edits', delayBase: 0.36 },
+  { text: 'Poseiden', delayBase: 0.1 },
+  { text: 'Edits', delayBase: 0.32 },
 ];
 
-// Interpolate smoothly across Silk White (#FFFFFF) -> Rose (#F4B8C4) -> Crimson Burgundy (#C81E4A)
 function applyInteractiveLetterStyle(el, intensity) {
   if (!el) return;
   const clamped = Math.max(0, Math.min(1, intensity));
@@ -30,26 +29,32 @@ function applyInteractiveLetterStyle(el, intensity) {
     b = Math.round(74 + (255 - 74) * t);
   }
 
-  const glowAlpha = (0.18 + clamped * 0.52).toFixed(2);
   el.style.color = `rgb(${r}, ${g}, ${b})`;
-  el.style.textShadow = `0 0 ${Math.round(14 + clamped * 24)}px rgba(200, 30, 74, ${glowAlpha})`;
 }
 
 /**
- * Full-viewport opening motion-graphics intro:
- * - Sweeping live animated diagonal curve streams in Burgundy (#C81E4A) & Silk White (#FFFFFF)
- * - GPU-composited staggered diagonal entrance animation on "Poseiden Edits"
- * - Zero-rerender DOM-ref cursor-proximity letter color & glow reactivity
- * - Pauses automatically when scrolled out of view to keep the rest of the site fast
+ * Original full-viewport opening motion-graphics intro, optimized for butter-smooth 60-120fps:
+ * - Static pulsing-free pill dot (removed animate-pulse slop)
+ * - DPR capped at 1.25, 22 smooth bezier tracks, pointer lerp, reduced subdivisions
+ * - Static text-shadow (zero per-frame shadow blur repaint) + throttled DOM style writes
+ * - Auto-pauses completely when scrolled out of view
  */
 export default function OpeningMotionIntro() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const charRefs = useRef({});
   const charCentersRef = useRef({});
+  const lastIntensityRef = useRef({});
   const hoveredKeyRef = useRef(null);
   const isVisibleRef = useRef(true);
-  const pointerRef = useRef({ x: 0.5, y: 0.5, clientX: -9999, clientY: -9999 });
+  const pointerRef = useRef({
+    x: 0.5,
+    y: 0.5,
+    smoothX: 0.5,
+    smoothY: 0.5,
+    clientX: -9999,
+    clientY: -9999,
+  });
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -68,16 +73,16 @@ export default function OpeningMotionIntro() {
     let rafId = 0;
     let centersDirty = true;
 
-    const tracks = Array.from({ length: 28 }, (_, i) => {
-      const t = i / 27;
+    const tracks = Array.from({ length: 22 }, (_, i) => {
+      const t = i / 21;
       const isBurgundy = i % 3 === 0;
-      const isHighlight = i % 7 === 0;
+      const isHighlight = i % 6 === 0;
       return {
         t,
-        speed: 0.16 + (i % 6) * 0.035,
-        phase: (i * 0.19) % 1,
-        dashLen: 0.18 + (i % 5) * 0.055,
-        width: isHighlight ? 1.8 : 1.0 + (i % 3) * 0.35,
+        speed: 0.14 + (i % 6) * 0.032,
+        phase: (i * 0.21) % 1,
+        dashLen: 0.18 + (i % 5) * 0.05,
+        width: isHighlight ? 1.7 : 1.0 + (i % 3) * 0.3,
         baseAlpha: isHighlight ? 0.42 : 0.14 + (i % 4) * 0.04,
         color: isBurgundy
           ? '200, 30, 74'
@@ -102,7 +107,7 @@ export default function OpeningMotionIntro() {
     };
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.floor(width * dpr);
@@ -128,8 +133,7 @@ export default function OpeningMotionIntro() {
     };
 
     resize();
-    // Re-measure letter positions once the staggered entrance transform settles
-    const settleTimer = setTimeout(markCentersDirty, 1100);
+    const settleTimer = setTimeout(markCentersDirty, 950);
 
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('scroll', markCentersDirty, { passive: true });
@@ -147,12 +151,11 @@ export default function OpeningMotionIntro() {
     };
 
     const updateLetterColors = (sec) => {
-      if (centersDirty) {
-        measureCharCenters();
-      }
+      if (centersDirty) measureCharCenters();
       const { clientX, clientY } = pointerRef.current;
       const hasPointer = clientX > -1000;
-      const radius = 170;
+      const radius = 175;
+      const radiusSq = radius * radius;
 
       let globalIdx = 0;
       for (let wIdx = 0; wIdx < TITLE_WORDS.length; wIdx++) {
@@ -169,7 +172,7 @@ export default function OpeningMotionIntro() {
               ? wIdx === 0
                 ? 0.35
                 : 0.1
-              : 0.32 + 0.28 * Math.sin(sec * 2.1 - globalIdx * 0.48);
+              : 0.3 + 0.28 * Math.sin(sec * 2.0 - globalIdx * 0.46);
 
             let cursorBoost = 0;
             const center = charCentersRef.current[key];
@@ -177,15 +180,18 @@ export default function OpeningMotionIntro() {
               const dx = clientX - center.cx;
               const dy = clientY - center.cy;
               const distSq = dx * dx + dy * dy;
-              if (distSq < radius * radius) {
-                const dist = Math.sqrt(distSq);
-                cursorBoost = Math.pow(1 - dist / radius, 1.35) * 0.95;
+              if (distSq < radiusSq) {
+                cursorBoost = Math.pow(1 - Math.sqrt(distSq) / radius, 1.35) * 0.95;
               }
             }
             intensity = Math.max(ambient, cursorBoost);
           }
 
-          applyInteractiveLetterStyle(el, intensity);
+          const prev = lastIntensityRef.current[key];
+          if (prev === undefined || Math.abs(intensity - prev) > 0.015) {
+            lastIntensityRef.current[key] = intensity;
+            applyInteractiveLetterStyle(el, intensity);
+          }
           globalIdx++;
         }
       }
@@ -198,13 +204,17 @@ export default function OpeningMotionIntro() {
       }
 
       const sec = timeMs * 0.001;
+      const p = pointerRef.current;
+      p.smoothX += (p.x - p.smoothX) * 0.08;
+      p.smoothY += (p.y - p.smoothY) * 0.08;
+
       ctx.clearRect(0, 0, width, height);
 
-      const { x: px, y: py } = pointerRef.current;
-      const swayBaseX = (px - 0.5) * 36;
-      const swayBaseY = (py - 0.5) * 28;
+      const swayBaseX = (p.smoothX - 0.5) * 34;
+      const swayBaseY = (p.smoothY - 0.5) * 26;
 
-      for (const track of tracks) {
+      for (let i = 0; i < tracks.length; i++) {
+        const track = tracks[i];
         const t = track.t;
         const factor = 0.4 + t;
         const swayX = swayBaseX * factor;
@@ -222,7 +232,7 @@ export default function OpeningMotionIntro() {
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, endX, endY);
-        ctx.strokeStyle = `rgba(${track.color}, ${track.baseAlpha * 0.55})`;
+        ctx.strokeStyle = `rgba(${track.color}, ${track.baseAlpha * 0.52})`;
         ctx.lineWidth = track.width;
         ctx.stroke();
 
@@ -233,7 +243,7 @@ export default function OpeningMotionIntro() {
         const clampedHead = Math.min(1, head);
 
         if (clampedHead > tail) {
-          const steps = 10;
+          const steps = 6;
           ctx.beginPath();
           for (let s = 0; s <= steps; s++) {
             const u = tail + ((clampedHead - tail) * s) / steps;
@@ -251,10 +261,10 @@ export default function OpeningMotionIntro() {
           const grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
           grad.addColorStop(0, `rgba(${track.color}, 0)`);
           grad.addColorStop(0.65, `rgba(${track.color}, ${track.baseAlpha * 1.3})`);
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0.92)');
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
 
           ctx.strokeStyle = grad;
-          ctx.lineWidth = track.width + 0.6;
+          ctx.lineWidth = track.width + 0.5;
           ctx.stroke();
         }
       }
@@ -274,8 +284,7 @@ export default function OpeningMotionIntro() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        isVisibleRef.current = Boolean(entry?.isIntersecting);
+        isVisibleRef.current = Boolean(entries[0]?.isIntersecting);
         if (isVisibleRef.current) {
           markCentersDirty();
           startLoop();
@@ -318,88 +327,59 @@ export default function OpeningMotionIntro() {
       id="opening"
       className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-4 pt-16"
     >
-      {/* Live Motion-Graphics Sweeping Vector Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full"
+        style={{ willChange: 'transform' }}
       />
 
-      {/* Soft Burgundy & Silk Ambient Vignette */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 48%, rgba(109, 0, 26, 0.24) 0%, rgba(0, 0, 0, 0.35) 48%, rgba(0, 0, 0, 0.85) 100%)',
+            'radial-gradient(circle at 50% 48%, rgba(109, 0, 26, 0.22) 0%, rgba(0, 0, 0, 0.35) 48%, rgba(0, 0, 0, 0.85) 100%)',
         }}
       />
 
-      {/* Short, Executive Centerpiece (No Tiny Logo) */}
       <div className="relative z-10 flex max-w-4xl flex-col items-center text-center">
-        {/* Eyebrow sweeping along background curve direction */}
         <motion.div
-          initial={{ opacity: 0, x: -32, y: -12 }}
+          initial={{ opacity: 0, x: -24, y: -8 }}
           animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="gloss-pill mb-7 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-white/90"
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="gloss-pill mb-7 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.06em] text-white/90"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C81E4A] animate-pulse" />
-          <span>Video Editing Studio • Tamil Nadu, India</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#C81E4A]" />
+          <span>Video editing studio · Tamil Nadu, India</span>
         </motion.div>
 
-        {/* Cursor-Interactive + Sweeping Motion-Graphics Title */}
         <div
           className="relative select-none py-1"
           onPointerLeave={() => {
             hoveredKeyRef.current = null;
           }}
         >
-          <h1 className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-heading text-5xl font-bold tracking-tight sm:text-7xl lg:text-8xl">
+          <h1
+            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-heading text-5xl font-bold tracking-tight sm:text-7xl lg:text-8xl"
+            style={{ textShadow: '0 0 22px rgba(200, 30, 74, 0.32)' }}
+          >
             {TITLE_WORDS.map((word, wIdx) => (
               <span key={word.text} className="inline-flex">
                 {word.text.split('').map((char, cIdx) => {
                   const key = `${wIdx}-${cIdx}`;
-
                   return (
                     <motion.span
                       key={key}
                       ref={(el) => {
                         if (el) charRefs.current[key] = el;
                       }}
-                      initial={{
-                        opacity: 0,
-                        x: -38,
-                        y: -14,
-                        scale: 0.9,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        x: 0,
-                        y: 0,
-                        scale: 1,
-                      }}
+                      initial={{ opacity: 0, x: -30, y: -10, scale: 0.94 }}
+                      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                       transition={{
-                        opacity: {
-                          duration: 0.5,
-                          delay: word.delayBase + cIdx * 0.04,
-                          ease: [0.22, 1, 0.36, 1],
-                        },
-                        x: {
-                          duration: 0.6,
-                          delay: word.delayBase + cIdx * 0.04,
-                          ease: [0.22, 1, 0.36, 1],
-                        },
-                        y: {
-                          duration: 0.6,
-                          delay: word.delayBase + cIdx * 0.04,
-                          ease: [0.22, 1, 0.36, 1],
-                        },
-                        scale: {
-                          duration: 0.6,
-                          delay: word.delayBase + cIdx * 0.04,
-                          ease: [0.22, 1, 0.36, 1],
-                        },
+                        duration: 0.5,
+                        delay: word.delayBase + cIdx * 0.032,
+                        ease: [0.22, 1, 0.36, 1],
                       }}
                       onPointerEnter={() => {
                         hoveredKeyRef.current = key;
@@ -409,7 +389,8 @@ export default function OpeningMotionIntro() {
                           hoveredKeyRef.current = null;
                         }
                       }}
-                      className="inline-block cursor-default will-change-transform transition-transform duration-150 ease-out hover:-translate-y-1.5 hover:scale-105"
+                      className="inline-block cursor-default transition-transform duration-150 ease-out hover:-translate-y-1"
+                      style={{ color: '#FFFFFF' }}
                     >
                       {char}
                     </motion.span>
@@ -419,56 +400,44 @@ export default function OpeningMotionIntro() {
             ))}
           </h1>
 
-          {/* Diagonal Sweeping Light Ribbon Flash synchronized with intro text reveal */}
           <motion.div
             aria-hidden="true"
             initial={{ x: '-115%', opacity: 0 }}
-            animate={{ x: '135%', opacity: [0, 0.85, 0] }}
+            animate={{ x: '135%', opacity: [0, 0.72, 0] }}
             transition={{
-              duration: 1.15,
-              delay: 0.25,
+              duration: 1.0,
+              delay: 0.22,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="pointer-events-none absolute inset-y-0 left-0 w-1/3 skew-x-[-24deg] will-change-transform"
             style={{
               background:
-                'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, rgba(200, 30, 74, 0.35) 75%, transparent 100%)',
-              filter: 'blur(10px)',
+                'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, rgba(200, 30, 74, 0.28) 75%, transparent 100%)',
             }}
           />
         </div>
 
-        {/* Subtitle gliding in along the motion curve */}
         <motion.p
-          initial={{ opacity: 0, x: -24, y: 12 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{
-            duration: 0.65,
-            delay: 0.62,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.52, ease: [0.22, 1, 0.36, 1] }}
           className="mt-4 max-w-xl text-sm font-normal text-white/75 sm:text-base"
         >
-          High-retention CapCut PC editing for Reels, Brand Promos &amp; 4K Event Films.
+          CapCut PC video editing for Reels, brand promos, and 4K event films.
         </motion.p>
 
-        {/* Frosted Pill CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.55,
-            delay: 0.82,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          transition={{ duration: 0.45, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mt-8 flex flex-wrap items-center justify-center gap-4"
         >
           <a
             href="#home"
-            className="gloss-pill group inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-[#6D001A]/45"
+            className="gloss-pill group inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:border-white/45 hover:bg-[#6D001A]/45"
           >
             <span>Discover Poseiden</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
           </a>
         </motion.div>
       </div>

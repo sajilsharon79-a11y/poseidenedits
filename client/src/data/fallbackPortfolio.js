@@ -49,7 +49,7 @@ export const fallbackPortfolioData = {
         'Designed for e-commerce products, fashion apparel, and digital advertising campaigns. Uses tight beat-sync cutting, custom speed ramping curves, optical motion blur, and vibrant cinematic color balancing to keep viewer engagement high.',
       techniques: [
         'Micro-frame beat alignment mapped precisely to high-energy rhythm',
-        'Seamless whip pans and directional zoom transitions',
+        'Directional whip pans and zoom transitions',
         'High-contrast color grading and product highlight luminance boost',
         'Custom kinetic text overlays highlighting key features',
       ],
@@ -71,7 +71,7 @@ export const fallbackPortfolioData = {
         turnaround: '48 Hours',
       },
       description:
-        'Authentic live camera footage edited for luxury residencies, royal hotels, mansions, and high-end venues. Combines cinematic slow-motion stabilization, ambient acoustic soundscapes, and rich highlight recovery for an elegant master presentation.',
+        'Live camera footage edited for luxury residencies, royal hotels, mansions, and venues. Combines stabilized slow-motion clips, ambient room audio, and balanced highlight recovery.',
       techniques: [
         'Custom LUT application and Rec.709 color space balancing',
         'Smooth gimbal stabilization and gentle panoramic easing',

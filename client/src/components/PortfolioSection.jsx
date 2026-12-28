@@ -2,23 +2,24 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import {
+  Sliders,
+  Scissors,
+  Palette,
+  Waves,
+  Type,
+  ArrowRight,
+  Mail,
+  Send,
+  X,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
   Play,
   Pause,
   Volume2,
   VolumeX,
   Maximize2,
   ExternalLink,
-  Sliders,
-  Sparkles,
-  Scissors,
-  Palette,
-  Waves,
-  Type,
-  Mail,
-  Send,
-  X,
-  CheckCircle2,
-  Clock,
 } from 'lucide-react';
 import { fallbackPortfolioData } from '../data/fallbackPortfolio';
 import Tilt3DCard from './Tilt3DCard';
@@ -40,7 +41,7 @@ const TRANSFORMATION_STEPS = [
     desc: 'Wide horizontal raw footage is reframed into crisp 9:16 vertical composition, removing dead air and tightening every pause to hook viewers immediately.',
   },
   {
-    icon: Sparkles,
+    icon: ArrowRight,
     step: '02',
     title: 'Optical-Flow Speed Ramping',
     desc: 'Bezier velocity curves smoothly accelerate transitions and emphasize key moments without jarring frame drops.',
@@ -61,6 +62,12 @@ const TRANSFORMATION_STEPS = [
 
 function PortfolioCard({ project, onOpen }) {
   const videoRef = useRef(null);
+  const previewOffset =
+    project.id === 'live-shoot-mansions'
+      ? '4'
+      : project.id === 'product-speedrun'
+      ? '1.5'
+      : '0.5';
 
   const handleMouseEnter = () => {
     const vid = videoRef.current;
@@ -103,12 +110,12 @@ function PortfolioCard({ project, onOpen }) {
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#070204]">
             <video
               ref={videoRef}
-              src={`${project.videoUrl}#t=0.5`}
+              src={`${project.videoUrl}#t=${previewOffset}`}
               muted
               loop
               playsInline
               preload="metadata"
-              className="relative z-[1] h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="relative z-[1] h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
 
             <div className="absolute inset-0 z-[2] flex items-center justify-center bg-black/25 transition-colors duration-300 group-hover:bg-black/10">
@@ -117,7 +124,7 @@ function PortfolioCard({ project, onOpen }) {
               </div>
             </div>
 
-            <div className="absolute right-3 top-3 z-[3] rounded-full border border-white/25 bg-black/80 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+            <div className="absolute right-3 top-3 z-[3] rounded-full border border-white/25 bg-black/80 px-3 py-1 text-xs font-medium text-white">
               {project.categoryLabel || project.category}
             </div>
           </div>
@@ -144,7 +151,7 @@ function PortfolioCard({ project, onOpen }) {
             <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#F4B8C4] group-hover:text-white group-hover:underline">
                 <span>Inspect Specs &amp; Breakdown</span>
-                <Sparkles className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </span>
               <span className="font-mono text-white/60">
                 {project.specs?.aspect}
@@ -157,13 +164,14 @@ function PortfolioCard({ project, onOpen }) {
   );
 }
 
-function buildDefaultEmailBody(name, driveLink, submittedAt) {
+function buildDefaultEmailBody(name, email, driveLink, submittedAt) {
   return [
     'Dear Sajil (Poseiden Edits),',
     '',
-    'I watched your Raw vs. Edited transformation showcase and would like to request the same high-retention editing output for my videos.',
+    'I watched your Raw vs. Edited showcase and would like to request a similar edit for my videos.',
     '',
     `• Name: ${name.trim() || '[Your Name]'}`,
+    `• Reply Email: ${email.trim() || '[Your Email]'}`,
     `• Google Drive Link (Videos to Edit): ${driveLink.trim() || '[Paste your Google Drive link here]'}`,
     `• Time of Submit: ${submittedAt}`,
     '',
@@ -214,7 +222,7 @@ function SameOutputEmailModal({ isOpen, onClose }) {
   const messageBody =
     customBody !== null
       ? customBody
-      : buildDefaultEmailBody(name, driveLink, submittedAt);
+      : buildDefaultEmailBody(name, email, driveLink, submittedAt);
 
   const mailtoHref = `mailto:sajilsharon79@gmail.com?subject=${encodeURIComponent(
     `[Poseiden Edits] Same Output Request — ${name.trim() || 'New Client'}`
@@ -238,7 +246,7 @@ function SameOutputEmailModal({ isOpen, onClose }) {
     const finalBody =
       customBody !== null
         ? customBody
-        : buildDefaultEmailBody(name, driveLink, submitTimestamp);
+        : buildDefaultEmailBody(name, email, driveLink, submitTimestamp);
 
     const redirectMailto = `mailto:sajilsharon79@gmail.com?subject=${encodeURIComponent(
       `[Poseiden Edits] Same Output Request — ${name.trim() || 'New Client'}`
@@ -253,7 +261,7 @@ function SameOutputEmailModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -339,7 +347,7 @@ function SameOutputEmailModal({ isOpen, onClose }) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Karthik"
-                  className="w-full rounded-xl border border-white/20 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-white/40 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                  className="w-full rounded-xl border border-white/20 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                 />
               </div>
 
@@ -357,7 +365,7 @@ function SameOutputEmailModal({ isOpen, onClose }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-white/20 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-white/40 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                  className="w-full rounded-xl border border-white/20 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                 />
               </div>
             </div>
@@ -376,7 +384,7 @@ function SameOutputEmailModal({ isOpen, onClose }) {
                 value={driveLink}
                 onChange={(e) => setDriveLink(e.target.value)}
                 placeholder="https://drive.google.com/drive/folders/..."
-                className="w-full rounded-xl border border-white/20 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-white/40 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                className="w-full rounded-xl border border-white/20 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
               />
             </div>
 
@@ -412,7 +420,7 @@ function SameOutputEmailModal({ isOpen, onClose }) {
                 rows={7}
                 value={messageBody}
                 onChange={(e) => setCustomBody(e.target.value)}
-                className="w-full resize-y rounded-xl border border-white/20 bg-black/55 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-white/90 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                className="w-full resize-y rounded-xl border border-white/20 bg-black/55 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-white/90 focus:border-[#C81E4A] focus:outline-none"
               />
             </div>
 
@@ -644,7 +652,7 @@ function ComparisonShowcase({ comparison, onOpenEmailModal }) {
             </h3>
 
             <p className="mt-2 text-sm leading-relaxed text-white/75">
-              Every unedited clip goes through a structured CapCut PC post-production pipeline designed to turn raw camera footage into scroll-stopping vertical content:
+              Every unedited clip goes through a structured CapCut PC post-production pipeline designed to turn raw camera footage into sharp, ready-to-post vertical content:
             </p>
 
             <div className="mt-5 space-y-3">
@@ -653,7 +661,7 @@ function ComparisonShowcase({ comparison, onOpenEmailModal }) {
                 return (
                   <div
                     key={item.step}
-                    className="flex items-start gap-3.5 rounded-2xl border border-white/15 bg-white/[0.04] p-3.5 backdrop-blur-md"
+                    className="flex items-start gap-3.5 rounded-2xl border border-white/15 bg-white/[0.04] p-3.5"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-[#6D001A]/55 text-white">
                       <Icon className="h-4 w-4" />
@@ -761,7 +769,7 @@ export default function PortfolioSection() {
             <span className="text-gradient-burgundy">Creator Showcases</span>
           </h2>
           <p className="mt-4 text-base text-white/70">
-            Authentic edits produced on CapCut PC for creators and brands. Hover to preview or click any project to inspect specifications and workflow breakdown.
+            Delivered edits produced on CapCut PC for creators and brands. Hover to preview or click any project to inspect specifications and workflow breakdown.
           </p>
         </motion.div>
 

@@ -61,7 +61,7 @@ export default function AboutSection() {
               </p>
 
               <p className="mt-3 text-sm leading-relaxed text-white/70 sm:text-base">
-                My mission with <strong className="text-white">Poseiden Edits</strong> is to give creators, influencers, and brands agency-grade visual pacing, punchy sound design, and cinematic color grading with reliable turnaround and clear communication from start to final master export.
+                My goal with <strong className="text-white">Poseiden Edits</strong> is to give creators, influencers, and brands sharp pacing, clean sound design, and balanced color grading with reliable turnaround and clear communication from start to final export.
               </p>
 
               <div className="mt-7 grid gap-4 sm:grid-cols-3">

@@ -6,7 +6,7 @@ import {
   Copy,
   Check,
   Film,
-  Sparkles,
+  PlayCircle,
   Clapperboard,
 } from 'lucide-react';
 import { GOOGLE_DRIVE_PORTFOLIO_URL } from '../data/fallbackPortfolio';
@@ -15,7 +15,7 @@ import Tilt3DCard from './Tilt3DCard';
 const DRIVE_FOLDERS = [
   {
     id: 0,
-    icon: Sparkles,
+    icon: PlayCircle,
     title: 'Master Reels & Shorts',
     spec: '1080x1920 • 60FPS',
     desc: 'High-retention vertical edits with kinetic captions, beat-sync punch zooms, and layered SFX.',

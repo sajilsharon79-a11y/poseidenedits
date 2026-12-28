@@ -23,10 +23,10 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
         scrolled
-          ? 'border-b border-white/20 bg-black/55 backdrop-blur-2xl shadow-[0_12px_40px_rgba(109,0,26,0.32)]'
-          : 'border-b border-white/10 bg-black/25 backdrop-blur-xl'
+          ? 'border-b border-white/15 bg-black/85 backdrop-blur-md'
+          : 'border-b border-white/10 bg-black/50'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">

@@ -1,86 +1,107 @@
-import React, { useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
 
 /**
- * Reusable subtle 3D perspective tilt wrapper with mouse-tracked glossy glare.
- * Respects reduced-motion preferences and keeps tilt angles refined & executive.
+ * Zero-rerender 3D perspective tilt wrapper using a direct DOM ref + RAF loop
+ * for silky 60-120fps hover responsiveness.
  */
 export default function Tilt3DCard({
   children,
   className = '',
-  maxTilt = 7,
-  glareOpacity = 0.22,
-  scaleOnHover = 1.015,
+  maxTilt = 6,
+  glareOpacity = 0.16,
+  scaleOnHover = 1.01,
   style = {},
   ...props
 }) {
   const cardRef = useRef(null);
-  const [glarePos, setGlarePos] = useState({ x: 50, y: 50, active: false });
+  const glareRef = useRef(null);
+  const stateRef = useRef({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  const rafRef = useRef(0);
+  const reducedMotionRef = useRef(false);
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      reducedMotionRef.current = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+    }
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
-  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 24 });
-  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 24 });
+  const flush = () => {
+    rafRef.current = 0;
+    const el = cardRef.current;
+    if (!el) return;
+    const { rx, ry, gx, gy, active } = stateRef.current;
+    el.style.transform = active
+      ? `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${scaleOnHover}, ${scaleOnHover}, 1)`
+      : 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    el.style.transition = active
+      ? 'transform 90ms linear'
+      : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
 
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [maxTilt, -maxTilt]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-maxTilt, maxTilt]);
+    if (glareRef.current && glareOpacity > 0) {
+      glareRef.current.style.opacity = active ? '1' : '0';
+      if (active) {
+        glareRef.current.style.background = `radial-gradient(360px circle at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255, 255, 255, ${glareOpacity}), rgba(109, 0, 26, 0.12) 40%, transparent 72%)`;
+      }
+    }
+  };
+
+  const scheduleFlush = () => {
+    if (!rafRef.current) rafRef.current = requestAnimationFrame(flush);
+  };
 
   const handlePointerMove = (e) => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
+    if (reducedMotionRef.current) return;
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height);
 
-    mouseX.set(px - 0.5);
-    mouseY.set(py - 0.5);
-    setGlarePos({ x: px * 100, y: py * 100, active: true });
+    stateRef.current.rx = (0.5 - py) * 2 * maxTilt;
+    stateRef.current.ry = (px - 0.5) * 2 * maxTilt;
+    stateRef.current.gx = px * 100;
+    stateRef.current.gy = py * 100;
+    stateRef.current.active = true;
+    scheduleFlush();
   };
 
   const handlePointerLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-    setGlarePos((prev) => ({ ...prev, active: false }));
+    stateRef.current.active = false;
+    stateRef.current.rx = 0;
+    stateRef.current.ry = 0;
+    scheduleFlush();
   };
 
   return (
     <div style={{ perspective: '1100px' }} className="h-full">
-      <motion.div
+      <div
         ref={cardRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        whileHover={{ scale: scaleOnHover }}
-        transition={{ duration: 0.25 }}
         style={{
-          rotateX,
-          rotateY,
           transformStyle: 'preserve-3d',
+          willChange: 'transform',
           ...style,
         }}
-        className={`relative h-full will-change-transform ${className}`}
+        className={`relative h-full ${className}`}
         {...props}
       >
         {children}
 
-        {/* Mouse-tracked glossy specular sheen (only when glareOpacity > 0) */}
         {glareOpacity > 0 && (
           <div
+            ref={glareRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
-            style={{
-              opacity: glarePos.active ? 1 : 0,
-              background: `radial-gradient(420px circle at ${glarePos.x}% ${glarePos.y}%, rgba(255, 255, 255, ${glareOpacity}), rgba(109, 0, 26, 0.14) 40%, transparent 72%)`,
-            }}
+            className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-200"
+            style={{ opacity: 0 }}
           />
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

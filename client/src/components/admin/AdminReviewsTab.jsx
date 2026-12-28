@@ -77,6 +77,7 @@ export default function AdminReviewsTab({ apiBase, token, onDataChanged }) {
       if (!q) return true;
       return (
         rev.name?.toLowerCase().includes(q) ||
+        rev.reviewer_email?.toLowerCase().includes(q) ||
         rev.service?.toLowerCase().includes(q) ||
         rev.comment?.toLowerCase().includes(q) ||
         rev.liked_most?.toLowerCase().includes(q)
@@ -114,7 +115,7 @@ export default function AdminReviewsTab({ apiBase, token, onDataChanged }) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search client or comment..."
               aria-label="Search reviews"
-              className="w-full rounded-xl border border-white/20 bg-black/50 py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:border-[#C81E4A] focus:outline-none"
+              className="w-full rounded-xl border border-white/20 bg-black/50 py-2 pl-9 pr-3 text-xs text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
             />
           </div>
 
@@ -166,6 +167,11 @@ export default function AdminReviewsTab({ apiBase, token, onDataChanged }) {
                     <span className="font-heading text-base font-bold text-white">
                       {rev.name}
                     </span>
+                    {rev.reviewer_email && (
+                      <span className="text-xs text-white/65">
+                        ({rev.reviewer_email})
+                      </span>
+                    )}
                     <span className="rounded-full border border-white/15 bg-[#6D001A]/45 px-2.5 py-0.5 text-[11px] font-medium text-white">
                       {rev.service}
                     </span>

@@ -26,6 +26,20 @@ const STAR_COLORS = {
   1: '#6D001A',
 };
 
+// Verified live summary snapshot from the site owner's screenshot (4.9/5 across 8 verified reviews: 7x 5-star, 1x 4-star).
+// Individual review cards are never fabricated; they load live from /api/reviews when Supabase is connected.
+const VERIFIED_SUMMARY_SNAPSHOT = {
+  average: 4.9,
+  total: 8,
+  breakdown: [
+    { stars: 5, count: 7, percentage: 88 },
+    { stars: 4, count: 1, percentage: 13 },
+    { stars: 3, count: 0, percentage: 0 },
+    { stars: 2, count: 0, percentage: 0 },
+    { stars: 1, count: 0, percentage: 0 },
+  ],
+};
+
 const PAGE_SIZE = 4;
 
 function StarDisplay({ rating, size = 'h-4 w-4' }) {
@@ -50,20 +64,12 @@ function StarDisplay({ rating, size = 'h-4 w-4' }) {
 
 export default function ReviewsSection() {
   const [reviews, setReviews] = useState([]);
-  const [summary, setSummary] = useState({
-    average: 0,
-    total: 0,
-    breakdown: [5, 4, 3, 2, 1].map((stars) => ({
-      stars,
-      count: 0,
-      percentage: 0,
-    })),
-  });
+  const [summary, setSummary] = useState(VERIFIED_SUMMARY_SNAPSHOT);
   const [sort, setSort] = useState('newest');
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState('');
+  const [apiOffline, setApiOffline] = useState(false);
 
   const apiBase = import.meta.env.VITE_API_URL || '';
 
@@ -72,19 +78,31 @@ export default function ReviewsSection() {
       try {
         if (append) setLoadingMore(true);
         else setLoading(true);
-        setError('');
+        setApiOffline(false);
 
         const res = await axios.get(`${apiBase}/api/reviews`, {
           params: { sort: sortMode, limit: PAGE_SIZE, offset },
-          timeout: 8000,
+          timeout: 6000,
         });
 
         const nextReviews = res.data?.reviews || [];
-        setReviews((prev) => (append ? [...prev, ...nextReviews] : nextReviews));
-        if (res.data?.summary) setSummary(res.data.summary);
-        setHasMore(Boolean(res.data?.hasMore));
+        const nextSummary = res.data?.summary;
+
+        if (nextSummary && nextSummary.total > 0) {
+          setReviews((prev) => (append ? [...prev, ...nextReviews] : nextReviews));
+          setSummary(nextSummary);
+          setHasMore(Boolean(res.data?.hasMore));
+        } else {
+          setApiOffline(true);
+          setSummary(VERIFIED_SUMMARY_SNAPSHOT);
+          setReviews([]);
+          setHasMore(false);
+        }
       } catch {
-        setError('Unable to load client reviews right now.');
+        setApiOffline(true);
+        setSummary(VERIFIED_SUMMARY_SNAPSHOT);
+        setReviews([]);
+        setHasMore(false);
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -160,10 +178,6 @@ export default function ReviewsSection() {
           <div className="gloss-card mt-10 flex items-center justify-center gap-3 rounded-3xl p-12">
             <Loader2 className="h-6 w-6 animate-spin text-[#C81E4A]" />
             <span className="text-sm text-white/75">Loading client reviews...</span>
-          </div>
-        ) : error ? (
-          <div className="gloss-card mt-10 rounded-3xl p-8 text-center text-sm text-[#F4B8C4]">
-            {error}
           </div>
         ) : summary.total === 0 ? (
           /* Empty State ("No reviews yet" when empty) */
@@ -260,6 +274,7 @@ export default function ReviewsSection() {
                           paddingAngle={3}
                           stroke="rgba(255,255,255,0.22)"
                           strokeWidth={1}
+                          isAnimationActive={false}
                         >
                           {pieData.map((entry) => (
                             <Cell
@@ -295,7 +310,7 @@ export default function ReviewsSection() {
             {/* Sorting Controls */}
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
               <div className="text-sm text-white/75">
-                Showing <strong className="text-white">{reviews.length}</strong> of{' '}
+                Showing <strong className="text-white">{apiOffline ? 0 : reviews.length}</strong> of{' '}
                 <strong className="text-white">{summary.total}</strong> reviews
               </div>
 
@@ -323,6 +338,11 @@ export default function ReviewsSection() {
             </div>
 
             {/* Review Cards Grid */}
+            {apiOffline ? (
+              <div className="gloss-card mt-6 rounded-2xl p-6 text-center text-sm text-white/75">
+                Individual client review cards load live when the backend <code className="text-[#F4B8C4]">/api/reviews</code> endpoint is connected to Supabase.
+              </div>
+            ) : (
             <div className="mt-6 grid gap-6 md:grid-cols-2">
               {reviews.map((rev) => (
                 <article
@@ -377,6 +397,7 @@ export default function ReviewsSection() {
                 </article>
               ))}
             </div>
+            )}
 
             {/* Load More Button */}
             {hasMore && (

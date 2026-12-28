@@ -238,7 +238,7 @@ export default function AdminPlatformPage({ defaultTab = 'overview' }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your admin password"
-                    className="relative z-0 w-full rounded-xl border border-white/20 bg-black/60 py-3 pl-4 pr-12 text-sm text-white placeholder-white/40 focus:border-[#C81E4A] focus:outline-none"
+                    className="relative z-0 w-full rounded-xl border border-white/20 bg-black/60 py-3 pl-4 pr-12 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                   />
                   <button
                     type="button"

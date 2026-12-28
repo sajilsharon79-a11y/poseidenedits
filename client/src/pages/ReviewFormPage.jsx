@@ -29,6 +29,7 @@ export default function ReviewFormPage() {
 
   const [form, setForm] = useState({
     name: '',
+    email: '',
     service: SERVICE_OPTIONS[0],
     likedMost: '',
     couldBeBetter: '',
@@ -51,6 +52,14 @@ export default function ReviewFormPage() {
       const nameLen = form.name.trim().length;
       if (nameLen < 2 || nameLen > 80) {
         return 'Please enter your name (2 to 80 characters).';
+      }
+      const trimmedEmail = form.email.trim();
+      if (
+        !trimmedEmail ||
+        trimmedEmail.length > 160 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+      ) {
+        return 'Please enter a valid email address (kept private for verification).';
       }
       if (!SERVICE_OPTIONS.includes(form.service)) {
         return 'Please select the service you booked.';
@@ -115,6 +124,7 @@ export default function ReviewFormPage() {
         `${apiBase}/api/reviews`,
         {
           name: form.name.trim(),
+          email: form.email.trim(),
           service: form.service,
           likedMost: form.likedMost.trim(),
           couldBeBetter: form.couldBeBetter.trim(),
@@ -194,7 +204,7 @@ export default function ReviewFormPage() {
                 Thank You for Your Review!
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/80">
-                Your feedback has been recorded safely. To prevent spam, new reviews stay hidden until verified and approved by Sajil.
+                Your feedback has been recorded safely. Sajil has been notified by email to approve it before it appears publicly. Your email address stays private.
               </p>
               <Link
                 to="/#reviews"
@@ -233,6 +243,7 @@ export default function ReviewFormPage() {
                     <input
                       id="review-name"
                       type="text"
+                      autoComplete="name"
                       required
                       maxLength={80}
                       value={form.name}
@@ -240,8 +251,33 @@ export default function ReviewFormPage() {
                         setForm((prev) => ({ ...prev, name: e.target.value }))
                       }
                       placeholder="e.g. Karthik / @creatorhandle"
-                      className="w-full rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-white/40 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                      className="w-full rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                     />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="review-email"
+                      className="mb-1.5 block text-xs font-semibold text-white/85"
+                    >
+                      Your email (kept private) *
+                    </label>
+                    <input
+                      id="review-email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      maxLength={160}
+                      value={form.email}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, email: e.target.value }))
+                      }
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
+                    />
+                    <p className="mt-1.5 text-[11px] text-white/60">
+                      Only visible to Sajil for approval — never shown publicly on the website.
+                    </p>
                   </div>
 
                   <div>
@@ -257,7 +293,7 @@ export default function ReviewFormPage() {
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, service: e.target.value }))
                       }
-                      className="w-full rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                      className="w-full rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white focus:border-[#C81E4A] focus:outline-none"
                     >
                       {SERVICE_OPTIONS.map((svc) => (
                         <option key={svc} value={svc}>
@@ -290,7 +326,7 @@ export default function ReviewFormPage() {
                         }))
                       }
                       placeholder="e.g. Smooth speed ramps, clean kinetic captions, fast 24h turnaround..."
-                      className="w-full resize-y rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-white/40 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                      className="w-full resize-y rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                     />
                   </div>
 
@@ -313,7 +349,7 @@ export default function ReviewFormPage() {
                         }))
                       }
                       placeholder="Any constructive suggestions for future edits..."
-                      className="w-full resize-y rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-white/40 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                      className="w-full resize-y rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                     />
                   </div>
 
@@ -437,7 +473,7 @@ export default function ReviewFormPage() {
                         }))
                       }
                       placeholder="Share your overall experience working with Poseiden Edits (at least 20 characters)..."
-                      className="w-full resize-y rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-white/40 backdrop-blur-md focus:border-[#C81E4A] focus:outline-none"
+                      className="w-full resize-y rounded-xl border border-white/20 bg-black/50 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                     />
                   </div>
                 </div>

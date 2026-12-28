@@ -18,8 +18,8 @@ export function resetSupabaseClient() {
 export function isSupabaseConfigured() {
   return Boolean(
     process.env.SUPABASE_URL &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY &&
-      !process.env.SUPABASE_URL.includes('your-project-ref')
+    process.env.SUPABASE_SERVICE_ROLE_KEY &&
+    !process.env.SUPABASE_URL.includes('your-project-ref')
   );
 }
 

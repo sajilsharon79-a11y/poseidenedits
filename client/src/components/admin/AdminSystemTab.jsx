@@ -21,6 +21,7 @@ const REVIEWS_SQL = `create extension if not exists pgcrypto;
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(trim(name)) between 2 and 80),
+  reviewer_email text default '' check (char_length(coalesce(reviewer_email, '')) <= 160),
   service text not null check (char_length(trim(service)) between 2 and 100),
   liked_most text not null check (char_length(trim(liked_most)) between 3 and 300),
   could_be_better text default '' check (char_length(coalesce(could_be_better, '')) <= 300),
@@ -33,6 +34,9 @@ create table if not exists public.reviews (
 
 create index if not exists idx_reviews_status_created_at
   on public.reviews (status, created_at desc);
+
+alter table public.reviews
+  add column if not exists reviewer_email text default '';
 
 create index if not exists idx_reviews_status_rating
   on public.reviews (status, rating desc, created_at desc);
@@ -293,7 +297,7 @@ export default function AdminSystemTab({
                           value={supabaseUrl}
                           onChange={(e) => setSupabaseUrl(e.target.value)}
                           placeholder="https://xyzcompany.supabase.co"
-                          className="w-full rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#C81E4A] focus:outline-none"
+                          className="w-full rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-xs text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                         />
                       </div>
 
@@ -308,7 +312,7 @@ export default function AdminSystemTab({
                             value={serviceRoleKey}
                             onChange={(e) => setServiceRoleKey(e.target.value)}
                             placeholder="eyJhbGciOi..."
-                            className="w-full rounded-lg border border-white/20 bg-black/60 py-2 pl-3 pr-10 text-xs text-white placeholder-white/40 focus:border-[#C81E4A] focus:outline-none"
+                            className="w-full rounded-lg border border-white/20 bg-black/60 py-2 pl-3 pr-10 text-xs text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                           />
                           <button
                             type="button"
@@ -357,7 +361,7 @@ export default function AdminSystemTab({
                           value={smtpUser}
                           onChange={(e) => setSmtpUser(e.target.value)}
                           placeholder="sajilsharon79@gmail.com"
-                          className="w-full rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#C81E4A] focus:outline-none"
+                          className="w-full rounded-lg border border-white/20 bg-black/60 px-3 py-2 text-xs text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                         />
                       </div>
 
@@ -372,7 +376,7 @@ export default function AdminSystemTab({
                             value={smtpPass}
                             onChange={(e) => setSmtpPass(e.target.value)}
                             placeholder="abcd efgh ijkl mnop"
-                            className="w-full rounded-lg border border-white/20 bg-black/60 py-2 pl-3 pr-10 text-xs text-white placeholder-white/40 focus:border-[#C81E4A] focus:outline-none"
+                            className="w-full rounded-lg border border-white/20 bg-black/60 py-2 pl-3 pr-10 text-xs text-white placeholder-[#A1A1AA] focus:border-[#C81E4A] focus:outline-none"
                           />
                           <button
                             type="button"

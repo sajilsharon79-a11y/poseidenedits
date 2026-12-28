@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, Film, Layers, Zap } from 'lucide-react';
+import { ArrowRight, Film, Layers, Zap } from 'lucide-react';
 import PoseidenLogo3DWrapper from './PoseidenLogo3DWrapper';
 
 export default function UniqueIntroSection() {
@@ -43,13 +43,13 @@ export default function UniqueIntroSection() {
 
               <h2 className="mt-4 font-heading text-3xl font-bold text-white sm:text-4xl">
                 Where Raw Footage Turns Into{' '}
-                <span className="text-gradient-burgundy">Scroll-Stopping Cinema</span>
+                <span className="text-gradient-burgundy">Sharp, Finished Edits</span>
               </h2>
 
               <p className="mt-4 text-base leading-relaxed text-white/80">
                 <strong className="text-white">Poseiden Edits</strong> is a creative post-production studio led by{' '}
                 <strong className="text-white">Sajil</strong> in{' '}
-                <strong className="text-[#F4B8C4]">Tamil Nadu, India</strong>. Built around high-precision{' '}
+                <strong className="text-[#F4B8C4]">Tamil Nadu, India</strong>. Built around focused{' '}
                 <strong className="text-white">CapCut PC</strong> workflows, every edit blends frame-accurate pacing, kinetic typography, custom soundscapes, and deep color grading so creators and brands capture attention in the first three seconds.
               </p>
 

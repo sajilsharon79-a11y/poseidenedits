@@ -4,7 +4,7 @@ import {
   UploadCloud,
   Scissors,
   MessageSquare,
-  Sparkles,
+  CheckCircle2,
   Zap,
   Layers,
   Cpu,
@@ -40,13 +40,13 @@ const STEPS = [
     title: 'Review & Refine',
     description:
       'Watch your draft cut and share timestamped feedback for clean, fast revisions until every frame hits right.',
-    detail: 'Collaborative review loop until pacing, captions, and audio feel seamless.',
+    detail: 'Collaborative review loop until pacing, captions, and audio match your brief.',
   },
   {
     step: '04',
     track: 'V4 • MASTER',
     timecode: '00:50 — 01:00',
-    icon: Sparkles,
+    icon: CheckCircle2,
     title: '4K Master Delivery',
     description:
       'Receive crisp 1080p / 4K 60FPS exports formatted and optimized for Instagram Reels, Shorts, and brand campaigns.',
@@ -125,7 +125,7 @@ export default function ProcessSection() {
             <span className="text-gradient-burgundy">Master Edit</span>
           </h2>
           <p className="mt-4 text-base text-white/70">
-            A streamlined four-step post-production workflow designed for creators, brands, and hospitality teams worldwide.
+            A four-step post-production workflow for creators, brands, and hospitality teams.
           </p>
         </motion.div>
 

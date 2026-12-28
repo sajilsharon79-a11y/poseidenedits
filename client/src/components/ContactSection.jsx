@@ -33,9 +33,9 @@ function buildFormalEmail({ name, email, projectType, details, submittedAt }) {
 
   const subject = `Video Editing Enquiry — ${projectType} | ${cleanName}`;
   const body = [
-    'Dear Sajil (Poseiden Edits),',
+    'Hi Sajil (Poseiden Edits),',
     '',
-    'I hope this email finds you well. I am reaching out to enquire about your video editing services. Please find my project information below:',
+    'I am reaching out about your video editing services. Please find my project information below:',
     '',
     `• Client Name: ${cleanName}`,
     `• Reply Email: ${cleanEmail}`,
@@ -322,13 +322,14 @@ export default function ContactSection() {
                         id="contact-name"
                         name="name"
                         type="text"
+                        autoComplete="name"
                         required
                         minLength={2}
                         maxLength={80}
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="e.g. Arjun"
-                        className="w-full rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white placeholder-white/45 backdrop-blur-md transition focus:border-[#C81E4A] focus:outline-none"
+                        className="w-full rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] transition focus:border-[#C81E4A] focus:outline-none"
                       />
                     </div>
 
@@ -343,11 +344,12 @@ export default function ContactSection() {
                         id="contact-email"
                         name="email"
                         type="email"
+                        autoComplete="email"
                         required
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="you@example.com"
-                        className="w-full rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white placeholder-white/45 backdrop-blur-md transition focus:border-[#C81E4A] focus:outline-none"
+                        className="w-full rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] transition focus:border-[#C81E4A] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -364,7 +366,7 @@ export default function ContactSection() {
                       name="projectType"
                       value={formData.projectType}
                       onChange={handleChange}
-                      className="w-full rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white backdrop-blur-md transition focus:border-[#C81E4A] focus:outline-none"
+                      className="w-full rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white transition focus:border-[#C81E4A] focus:outline-none"
                     >
                       {PROJECT_TYPES.map((type) => (
                         <option key={type} value={type}>
@@ -391,7 +393,7 @@ export default function ContactSection() {
                       value={formData.message}
                       onChange={handleChange}
                       placeholder="Share your video concept, Google Drive raw footage link, desired style, or deadline..."
-                      className="w-full resize-y rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white placeholder-white/45 backdrop-blur-md transition focus:border-[#C81E4A] focus:outline-none"
+                      className="w-full resize-y rounded-xl border border-white/20 bg-black/45 px-4 py-3 text-sm text-white placeholder-[#A1A1AA] transition focus:border-[#C81E4A] focus:outline-none"
                     />
                   </div>
 

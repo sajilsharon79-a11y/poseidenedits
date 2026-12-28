@@ -27,7 +27,7 @@ export default function HeroSection() {
             className="lg:col-span-6"
           >
             <div className="gloss-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-white">
-              <span className="h-2 w-2 rounded-full bg-[#C81E4A] animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-[#C81E4A]" />
               <span>Poseiden Edits • CapCut PC Specialist</span>
               <span className="text-white/40">•</span>
               <span className="inline-flex items-center gap-1 text-[#F4B8C4]">
@@ -44,7 +44,7 @@ export default function HeroSection() {
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
               Hi, I&apos;m <strong className="font-semibold text-white">Sajil</strong>, the video editor behind{' '}
-              <strong className="font-semibold text-[#F4B8C4]">Poseiden Edits</strong> based in Tamil Nadu, India. I craft fast-paced, high-retention video edits for Instagram Reels, YouTube Shorts, Brand Promos, and 4K Live Camera Event Shoots using CapCut PC.
+              <strong className="font-semibold text-[#F4B8C4]">Poseiden Edits</strong> based in Tamil Nadu, India. I edit clean, high-retention videos for Instagram Reels, YouTube Shorts, Brand Promos, and 4K Live Camera Event Shoots using CapCut PC.
             </p>
 
             {/* Studio Checklist */}
